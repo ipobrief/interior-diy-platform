@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>직영 인테리어 프로토타입 · 84A</title>
+<style>
+  :root{
+    --bg:#f5f4ef; --card:#ffffff; --ink:#2c2c2a; --muted:#5f5e5a; --hint:#888780;
+    --line:#e2e0d8; --line2:#c9c7bd; --blue:#185fa5; --blue-bg:#e6f1fb;
+    --amber-bg:#faeeda; --amber-ink:#854f0b; --green:#3b6d11; --green-bg:#eaf3de;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+       font-family:-apple-system,"Malgun Gothic","맑은 고딕",sans-serif; line-height:1.6;}
+  .wrap{max-width:880px; margin:0 auto; padding:24px 16px 64px;}
+  h1{font-size:22px; font-weight:600; margin:0 0 2px;}
+  .sub{color:var(--hint); font-size:13px; margin:0 0 20px;}
+  h2{font-size:16px; font-weight:600; margin:28px 0 12px; display:flex; align-items:center; gap:8px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;}
+  .metric{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .metric .l{font-size:13px; color:var(--muted); margin:0 0 4px;}
+  .metric .v{font-size:26px; font-weight:600; margin:0;}
+  .metric .v small{font-size:14px; font-weight:400; color:var(--muted);}
+  .plan{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .work{display:flex; align-items:flex-start; gap:12px; padding:12px 16px; border-top:1px solid var(--line); cursor:pointer;}
+  .work:first-child{border-top:none;}
+  .work input{margin-top:4px; width:18px; height:18px; accent-color:var(--blue); cursor:pointer;}
+  .work .t{flex:1;}
+  .work .name{font-weight:500;}
+  .work .desc{font-size:12px; color:var(--hint);}
+  .work .cost{font-size:13px; color:var(--muted); white-space:nowrap;}
+  .work.off{opacity:.45;}
+  .row{display:flex; align-items:center; gap:10px; padding:9px 14px; background:var(--card);
+       border:1px solid var(--line); border-radius:8px; margin-bottom:6px;}
+  .step{width:24px;height:24px;flex:none;border-radius:50%;background:var(--blue-bg);color:var(--blue);
+        font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .row .nm{flex:1;font-size:14px;}
+  .row .dur{font-size:12px;color:var(--hint); margin-right:8px;}
+  .find{font-size:12px; text-decoration:none; padding:4px 9px; border-radius:6px;
+        border:1px solid var(--line2); color:var(--muted); white-space:nowrap;}
+  .find:hover{background:#faf9f5;}
+  .find.sg{color:var(--blue); border-color:#b5d4f4;}
+  .region{display:flex; align-items:center; gap:8px; margin:0 0 14px;}
+  .region input{padding:7px 10px; border:1px solid var(--line2); border-radius:8px;
+        font-size:14px; width:160px;}
+  .region label{font-size:13px; color:var(--muted);}
+  .mat{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#faf9f5;
+       border-radius:8px;margin-bottom:6px;}
+  .mat .nm{flex:1;font-size:14px;}
+  .mat .q{font-size:14px;font-weight:600;}
+  .mat .f{font-size:11px;color:var(--hint);min-width:90px;text-align:right;}
+  .note{font-size:12px;color:var(--hint);margin-top:8px;}
+  .empty{color:var(--hint);font-size:14px;padding:8px 0;}
+  .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;}
+  .price{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);
+         border:1px solid var(--line);border-radius:8px;}
+  .price .pl{flex:1;font-size:13px;color:var(--muted);}
+  .price input{width:64px;padding:5px 7px;border:1px solid var(--line2);border-radius:6px;
+         font-size:14px;text-align:right;}
+  .price .u{font-size:12px;color:var(--hint);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OO아파트 · 34평 84A타입</h1>
+  <p class="sub">전용 84.9㎡ · 우드톤 모던 · 추천안 기준 (체크를 켜고 끄면 아래가 실시간으로 바뀝니다)</p>
+
+  <div class="grid">
+    <div class="metric"><p class="l">예상 공사기간</p><p class="v" id="m-days">–<small>일</small></p></div>
+    <div class="metric"><p class="l">공정 수</p><p class="v" id="m-proc">–<small>개</small></p></div>
+    <div class="metric"><p class="l">예상 견적</p><p class="v" id="m-cost">–<small>만원</small></p></div>
+  </div>
+
+  <h2>🛠 인테리어 안 — 무엇을 공사할지</h2>
+  <div class="plan" id="plan"></div>
+  <p class="note">※ 체크된 항목 = 추천안. 끄면 해당 공정과 자재가 자동으로 빠집니다.</p>
+
+  <h2>📋 공정 순서 (자동)</h2>
+  <div class="region">
+    <label>지역</label>
+    <input id="region" type="text" placeholder="예: 분당, 일산" value="">
+    <span style="font-size:12px;color:var(--hint);">입력하면 검색이 지역 기준으로 바뀝니다</span>
+  </div>
+  <div id="procs"></div>
+
+  <h2>📦 자재 물량 (자동 산출)</h2>
+  <div id="mats"></div>
+
+  <h2>💰 단가표 (직접 수정)</h2>
+  <div class="prices" id="prices"></div>
+  <p class="note">※ <b>물량은 우리집 면적에서 자동계산(진짜)</b>, 단가는 시장 평균 예시값입니다.
+     실제 견적 받은 단가를 넣으면 위 견적이 그 자리에서 정확해집니다.</p>
+</div>
+
+<script>
+// ---------- 84A 샘플 면적 (가로 x 세로, m) ----------
+const ROOMS = [
+  {n:"거실",   w:5.0, d:3.8, bath:false},
+  {n:"주방",   w:3.6, d:2.8, bath:false},
+  {n:"안방",   w:3.8, d:3.4, bath:false},
+  {n:"침실2",  w:3.3, d:3.0, bath:false},
+  {n:"침실3",  w:3.0, d:2.8, bath:false},
+  {n:"현관·복도", w:4.0, d:1.4, bath:false},
+  {n:"드레스룸", w:2.2, d:1.8, bath:false},
+  {n:"발코니(확장)", w:4.0, d:1.5, bath:false},
+  {n:"욕실1",  w:2.4, d:1.8, bath:true},
+  {n:"욕실2",  w:1.8, d:1.5, bath:true},
+];
+const CH = 2.3;          // 천장고
+const PYEONG = 3.305;    // 1평 = 3.305㎡
+const N_WIN = 6, N_DOOR = 7, N_LIGHT = 12;
+
+// 거실/방 바닥면적(욕실 제외)
+const livingArea = ROOMS.filter(r=>!r.bath).reduce((s,r)=>s+r.w*r.d,0);
+// 벽면적(욕실 제외): 둘레*천장고 - 창문/문 공제, + 천장(=바닥면적)
+const wallArea = ROOMS.filter(r=>!r.bath)
+  .reduce((s,r)=>s+((r.w+r.d)*2*CH),0) - (N_WIN*1.5) - (N_DOOR*1.6);
+const ceilArea = livingArea;
+const bathArea = ROOMS.filter(r=>r.bath).reduce((s,r)=>s+r.w*r.d,0);
+
+// ---------- 표준 공정 (순서 index, 기간) ----------
+const PROC = {
+  demo:{o:1,n:"철거",d:2,k:"인테리어 철거"}, plumb:{o:2,n:"설비·배관",d:2,k:"인테리어 설비 배관"},
+  elec:{o:3,n:"전기·배선",d:2,k:"인테리어 전기공사"}, carp:{o:4,n:"목공",d:3,k:"인테리어 목공"},
+  win:{o:5,n:"창호·샷시",d:2,k:"샷시 시공"}, tile:{o:6,n:"타일·방수",d:3,k:"욕실 타일 방수"},
+  film:{o:8,n:"필름",d:1,k:"인테리어 필름 시공"}, paper:{o:9,n:"도배",d:2,k:"도배"},
+  floor:{o:10,n:"바닥(강마루)",d:2,k:"강마루 시공"}, kitch:{o:11,n:"주방·가구 설치",d:2,k:"주방 싱크대 시공"},
+  light:{o:12,n:"조명·스위치",d:1,k:"조명 설치"}, clean:{o:13,n:"입주청소",d:1,k:"입주청소"},
+};
+
+// ---------- 단가표 (만원) — 수정 가능. 시장 평균 예시값 (2025~26) ----------
+// 실제 견적 받은 단가로 바꾸면 견적이 정확해집니다.
+const PRICE = {
+  maru_py:  {label:"강마루 (평당, 자재+시공)", v:9},
+  paper_py: {label:"실크 도배 (평당)",         v:5},
+  bath_ea:  {label:"욕실 전체재시공 (개당)",   v:350},
+  kitchen:  {label:"주방 교체 (일식)",          v:550},
+  sash_ea:  {label:"샷시 (개소당)",             v:80},
+  light_ea: {label:"조명 (개당)",               v:8},
+  film_ea:  {label:"필름 (문짝당)",             v:8},
+  door:     {label:"중문 (3연동)",              v:90},
+  closet_ea:{label:"붙박이장 (개소당)",         v:125},
+  clean:    {label:"입주청소 (일식)",           v:40},
+};
+const P = k => PRICE[k].v;
+
+// 물량(평/개수) — 견적 분해용
+const maruPy  = livingArea/PYEONG*1.1;
+const paperPy = (wallArea+ceilArea)/PYEONG*1.1;
+
+// ---------- 인테리어 안 항목 (추천안=on) ----------
+// cost = 물량(자동) × 단가(PRICE, 수정가능)
+const WORKS = [
+  {id:"floor", name:"바닥 전체 강마루", desc:"거실·전 침실 바닥 교체", on:true,
+   procs:["demo","floor"],
+   mats:()=>[{n:"강마루", q:maruPy.toFixed(1)+"평", f:"바닥×1.1"}],
+   cost:()=> Math.round(maruPy*P("maru_py"))},
+  {id:"paper", name:"전체 도배 (실크)", desc:"벽+천장 전체", on:true,
+   procs:["paper"],
+   mats:()=>[{n:"실크 도배", q:paperPy.toFixed(1)+"평", f:"벽+천장×1.1"},
+             {n:"걸레받이", q:Math.round(ROOMS.filter(r=>!r.bath).reduce((s,r)=>s+(r.w+r.d)*2,0))+"m", f:"벽둘레"}],
+   cost:()=> Math.round(paperPy*P("paper_py"))},
+  {id:"bath", name:"욕실 2개 전체철거 재시공", desc:"철거+방수+타일+도기", on:true,
+   procs:["demo","plumb","elec","tile"],
+   mats:()=>[{n:"욕실 타일", q:Math.round((bathArea*3.0)/0.09*1.1)+"장", f:"벽+바닥/장"}],
+   cost:()=> 2*P("bath_ea")},
+  {id:"kitch", name:"주방 교체", desc:"싱크대·상하부장·주방타일", on:true,
+   procs:["demo","plumb","elec","tile","kitch"],
+   mats:()=>[{n:"주방 가구", q:"3.6m (ㄷ자)", f:"주방 폭"},
+             {n:"주방 타일", q:"110장", f:"벽×1.1"}],
+   cost:()=> P("kitchen")},
+  {id:"sash", name:"샷시 교체", desc:"이중창 전체", on:true,
+   procs:["win"],
+   mats:()=>[{n:"이중창", q:N_WIN+"개소", f:"창 개수"}],
+   cost:()=> N_WIN*P("sash_ea")},
+  {id:"light", name:"조명 전체 교체", desc:"평판등·간접조명", on:true,
+   procs:["elec","light"],
+   mats:()=>[{n:"조명기구", q:N_LIGHT+"개", f:"등 개수"}],
+   cost:()=> N_LIGHT*P("light_ea")},
+  {id:"film", name:"문·몰딩 필름", desc:"기존 문/몰딩 필름시공", on:true,
+   procs:["film"],
+   mats:()=>[{n:"인테리어 필름", q:N_DOOR+"짝", f:"문 개수"}],
+   cost:()=> N_DOOR*P("film_ea")},
+  {id:"door", name:"중문 설치", desc:"3연동 슬라이딩", on:false,
+   procs:["carp"],
+   mats:()=>[{n:"중문", q:"1개소", f:"현관"}],
+   cost:()=> P("door")},
+  {id:"closet", name:"붙박이장", desc:"안방+드레스룸", on:false,
+   procs:["carp","kitch"],
+   mats:()=>[{n:"붙박이장", q:"2개소", f:"안방·드레스룸"}],
+   cost:()=> 2*P("closet_ea")},
+];
+
+// ---------- 렌더 ----------
+const planEl=document.getElementById("plan");
+function render(){
+  // 안 항목 렌더
+  planEl.innerHTML="";
+  WORKS.forEach(w=>{
+    const div=document.createElement("label");
+    div.className="work"+(w.on?"":" off");
+    div.innerHTML=`<input type="checkbox" ${w.on?"checked":""}>
+      <span class="t"><span class="name">${w.name}</span><br>
+      <span class="desc">${w.desc}</span></span>
+      <span class="cost">${w.cost().toLocaleString()}만</span>`;
+    div.querySelector("input").addEventListener("change",e=>{w.on=e.target.checked; render();});
+    planEl.appendChild(div);
+  });
+
+  // 공정 집계
+  const set=new Set();
+  WORKS.filter(w=>w.on).forEach(w=>w.procs.forEach(p=>set.add(p)));
+  if(set.size) set.add("clean");
+  const procs=[...set].map(k=>PROC[k]).sort((a,b)=>a.o-b.o);
+
+  const procEl=document.getElementById("procs");
+  const region=(document.getElementById("region").value||"").trim();
+  const naver=k=>"https://search.naver.com/search.naver?query="+encodeURIComponent((region?region+" ":"")+k+" 업체");
+  const soomgo=k=>"https://soomgo.com/search/pro";
+  if(!procs.length){procEl.innerHTML='<p class="empty">선택된 공사가 없습니다.</p>';}
+  else procEl.innerHTML=procs.map((p,i)=>
+    `<div class="row"><span class="step">${i+1}</span>
+     <span class="nm">${p.n}</span><span class="dur">${p.d}일</span>
+     <a class="find" href="${naver(p.k)}" target="_blank" rel="noopener">🔍 네이버</a>
+     <a class="find sg" href="${soomgo(p.k)}" target="_blank" rel="noopener">숨고</a></div>`).join("");
+
+  // 자재 집계
+  const mats=[]; WORKS.filter(w=>w.on).forEach(w=>mats.push(...w.mats()));
+  const matEl=document.getElementById("mats");
+  matEl.innerHTML = mats.length
+    ? mats.map(m=>`<div class="mat"><span class="nm">${m.n}</span>
+        <span class="q">${m.q}</span><span class="f">${m.f}</span></div>`).join("")
+    : '<p class="empty">선택된 자재가 없습니다.</p>';
+
+  // 단가표 (수정 가능) — 한 번만 생성 (타이핑 중 포커스 유지)
+  const priceEl=document.getElementById("prices");
+  if(!priceEl.dataset.built){
+    priceEl.dataset.built="1";
+    priceEl.innerHTML=Object.keys(PRICE).map(k=>
+      `<div class="price"><span class="pl">${PRICE[k].label}</span>
+       <input type="number" min="0" step="1" value="${PRICE[k].v}" data-k="${k}">
+       <span class="u">만</span></div>`).join("");
+    priceEl.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{
+      PRICE[e.target.dataset.k].v=parseFloat(e.target.value)||0; render();
+    }));
+  }
+
+  // 지표
+  const days=procs.reduce((s,p)=>s+p.d,0);
+  const cost=WORKS.filter(w=>w.on).reduce((s,w)=>s+w.cost(),0)+(procs.length?P("clean"):0); // +청소
+  document.getElementById("m-days").innerHTML=days+'<small>일</small>';
+  document.getElementById("m-proc").innerHTML=procs.length+'<small>개</small>';
+  document.getElementById("m-cost").innerHTML=cost.toLocaleString()+'<small>만원</small>';
+}
+render();
+document.getElementById("region").addEventListener("input",render);
+</script>
+</body>
+</html>
